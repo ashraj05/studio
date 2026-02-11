@@ -62,6 +62,16 @@ export default function SubmitIdeaPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: '',
+      email: '',
+      backgroundField: undefined,
+      category: undefined,
+      targetGroup: '',
+      desiredOutcome: '',
+      currentReality: '',
+      whyUnacceptable: '',
+      vision: '',
+      proposedApproach: '',
       natures: [],
       collaboration: 'Yes',
     },
