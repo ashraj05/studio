@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -9,8 +8,7 @@ import * as z from 'zod';
 import { 
   CATEGORIES, 
   BACKGROUND_FIELDS, 
-  IDEA_NATURES,
-  type IdeaNature
+  IDEA_NATURES
 } from '@/lib/constants';
 import { runClarityCheck } from '@/app/actions/ideas';
 import { sendNotificationEmails } from '@/app/actions/email';
@@ -137,10 +135,8 @@ export default function SubmitIdeaPage() {
         status: 'approved'
       };
 
-      // Firestore Write (Non-blocking pattern as per instructions)
       setDoc(ideaRef, submissionData)
         .then(async () => {
-          // Send Real Emails
           await sendNotificationEmails({
             to: values.email,
             contributorName: values.name || 'Citizen',
@@ -177,29 +173,29 @@ export default function SubmitIdeaPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-8">
-      <div className="mb-10 text-center">
-        <h1 className="text-3xl font-bold mb-3 tracking-tighter uppercase">Structured Problem Solving</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
+    <div className="max-w-4xl mx-auto py-6 sm:py-12 px-4 sm:px-0">
+      <div className="mb-8 sm:mb-12 text-center space-y-3">
+        <h1 className="text-2xl sm:text-4xl font-black tracking-tighter uppercase leading-none">Structured Problem Solving</h1>
+        <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto px-2">
           Fill out this form to architect a systemic solution. 
           Submissions are public documents aimed at building a high-trust society.
         </p>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10 sm:space-y-16">
           {/* Contributor Info */}
-          <section className="space-y-6">
-            <h2 className="text-xl font-bold border-b pb-2 tracking-tight">01. CONTRIBUTOR IDENTITY</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section className="space-y-6 sm:space-y-8">
+            <h2 className="text-lg sm:text-xl font-black border-b pb-2 tracking-tight uppercase">01. CONTRIBUTOR IDENTITY</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name (optional)</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Name (optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Your Full Name" {...field} />
+                      <Input placeholder="Your Full Name" className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -210,26 +206,26 @@ export default function SubmitIdeaPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email (required)</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Email (required)</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="citizen@example.com" {...field} />
+                      <Input type="email" placeholder="citizen@example.com" className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner" {...field} />
                     </FormControl>
-                    <FormDescription>Used for verification and notifications.</FormDescription>
+                    <FormDescription className="text-[10px]">Used for verification and notifications.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <FormField
                 control={form.control}
                 name="backgroundField"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Background / Field</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Background / Field</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner">
                           <SelectValue placeholder="Select your background" />
                         </SelectTrigger>
                       </FormControl>
@@ -248,10 +244,10 @@ export default function SubmitIdeaPage() {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>System Domain</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">System Domain</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner">
                           <SelectValue placeholder="Select a category" />
                         </SelectTrigger>
                       </FormControl>
@@ -269,19 +265,19 @@ export default function SubmitIdeaPage() {
           </section>
 
           {/* Radical Problem Statement */}
-          <section className="space-y-6">
-            <h2 className="text-xl font-bold border-b pb-2 tracking-tight">02. RADICAL PROBLEM STATEMENT</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <section className="space-y-6 sm:space-y-8">
+            <h2 className="text-lg sm:text-xl font-black border-b pb-2 tracking-tight uppercase">02. RADICAL PROBLEM STATEMENT</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <FormField
                 control={form.control}
                 name="targetGroup"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Primary Stakeholders Affected</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Stakeholders Affected</FormLabel>
                     <FormControl>
-                      <Input placeholder="Who is affected?" {...field} />
+                      <Input placeholder="Who is affected?" className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner" {...field} />
                     </FormControl>
-                    <FormDescription>Example: Urban commuters, primary school students.</FormDescription>
+                    <FormDescription className="text-[10px]">Example: Urban commuters, primary school students.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -291,11 +287,11 @@ export default function SubmitIdeaPage() {
                 name="desiredOutcome"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Defined Goal / Metric</FormLabel>
+                    <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Goal / Metric</FormLabel>
                     <FormControl>
-                      <Input placeholder="What is the systemic success metric?" {...field} />
+                      <Input placeholder="What is the systemic success metric?" className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner" {...field} />
                     </FormControl>
-                    <FormDescription>Example: 30% reduction in traffic time.</FormDescription>
+                    <FormDescription className="text-[10px]">Example: 30% reduction in traffic time.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -306,9 +302,9 @@ export default function SubmitIdeaPage() {
               name="currentReality"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current Status Quo</FormLabel>
+                  <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Current Status Quo</FormLabel>
                   <FormControl>
-                    <Input placeholder="How is it currently managed?" {...field} />
+                    <Input placeholder="How is it currently managed?" className="h-11 sm:h-12 bg-muted/20 border-none shadow-inner" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -319,11 +315,11 @@ export default function SubmitIdeaPage() {
               name="whyUnacceptable"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Why This Is Unacceptable</FormLabel>
+                  <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Why This Is Unacceptable</FormLabel>
                   <FormControl>
                     <Textarea 
                       placeholder="Detail the human, economic, or systemic cost of the status quo. Move beyond symptoms." 
-                      className="min-h-[120px]"
+                      className="min-h-[120px] bg-muted/20 border-none shadow-inner p-4 text-sm"
                       {...field} 
                     />
                   </FormControl>
@@ -334,18 +330,18 @@ export default function SubmitIdeaPage() {
           </section>
 
           {/* Vision & Proposed Approach */}
-          <section className="space-y-6">
-            <h2 className="text-xl font-bold border-b pb-2 tracking-tight">03. SYSTEMS ARCHITECTURE</h2>
+          <section className="space-y-6 sm:space-y-8">
+            <h2 className="text-lg sm:text-xl font-black border-b pb-2 tracking-tight uppercase">03. SYSTEMS ARCHITECTURE</h2>
             <FormField
               control={form.control}
               name="vision"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Vision: The Ideal System</FormLabel>
+                  <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Vision: The Ideal System</FormLabel>
                   <FormControl>
                     <Textarea 
                       placeholder="Describe the world once the systemic blockage is removed." 
-                      className="min-h-[120px]"
+                      className="min-h-[120px] bg-muted/20 border-none shadow-inner p-4 text-sm"
                       {...field} 
                     />
                   </FormControl>
@@ -358,26 +354,26 @@ export default function SubmitIdeaPage() {
               name="proposedApproach"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Proposed Roadmap / Solution</FormLabel>
+                  <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Proposed Roadmap / Solution</FormLabel>
                   <FormControl>
                     <Textarea 
                       placeholder="Describe the policy shifts, incentive alignments, or institutional reforms needed." 
-                      className="min-h-[180px]"
+                      className="min-h-[180px] bg-muted/20 border-none shadow-inner p-4 text-sm"
                       {...field} 
                     />
                   </FormControl>
-                  <FormDescription>Focus on accountability loops and long-term quality of life.</FormDescription>
+                  <FormDescription className="text-[10px]">Focus on accountability loops and long-term quality of life.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* AI Analysis Button */}
-            <div className="bg-primary/5 rounded-2xl p-6 border border-primary/20 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between">
+            {/* AI Analysis Tool */}
+            <div className="bg-primary/5 rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 border border-primary/10 space-y-4 sm:space-y-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-primary">
                   <Sparkles className="h-5 w-5" />
-                  <h3 className="font-bold uppercase tracking-tight">Clarity Engineering Tool</h3>
+                  <h3 className="font-black uppercase tracking-tight text-sm sm:text-base">Clarity Engineering Tool</h3>
                 </div>
                 <Button 
                   type="button" 
@@ -385,21 +381,21 @@ export default function SubmitIdeaPage() {
                   size="sm"
                   onClick={handleClarityAnalysis}
                   disabled={isAnalyzing}
-                  className="rounded-full"
+                  className="rounded-full w-full sm:w-auto font-black uppercase tracking-widest text-[10px] px-6"
                 >
                   {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   Analyze Clarity
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed font-medium">
                 This AI model evaluates your proposal for structural integrity, tone, and logical clarity. 
                 Use these insights to transition from "opinion" to "engineered solution."
               </p>
               {aiAnalysis && (
-                <Alert className="bg-background border-primary/20">
+                <Alert className="bg-background border-primary/20 rounded-xl">
                   <Info className="h-4 w-4 text-primary" />
-                  <AlertTitle className="font-bold text-primary">ANALYSIS REPORT</AlertTitle>
-                  <AlertDescription className="text-sm whitespace-pre-wrap mt-2 leading-relaxed">
+                  <AlertTitle className="font-black text-primary text-[10px] uppercase tracking-widest">ANALYSIS REPORT</AlertTitle>
+                  <AlertDescription className="text-xs sm:text-sm whitespace-pre-wrap mt-2 leading-relaxed">
                     {aiAnalysis}
                   </AlertDescription>
                 </Alert>
@@ -408,11 +404,11 @@ export default function SubmitIdeaPage() {
           </section>
 
           {/* Meta */}
-          <section className="space-y-6">
-            <h2 className="text-xl font-bold border-b pb-2 tracking-tight">04. CLASSIFICATION</h2>
+          <section className="space-y-6 sm:space-y-8">
+            <h2 className="text-lg sm:text-xl font-black border-b pb-2 tracking-tight uppercase">04. CLASSIFICATION</h2>
             <div className="space-y-4">
-              <FormLabel>Nature of Intervention (Select all that apply)</FormLabel>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground block mb-4">Nature of Intervention (Select all that apply)</FormLabel>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {IDEA_NATURES.map((nature) => (
                   <FormField
                     key={nature}
@@ -420,7 +416,7 @@ export default function SubmitIdeaPage() {
                     name="natures"
                     render={({ field }) => {
                       return (
-                        <FormItem key={nature} className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormItem key={nature} className="flex flex-row items-center space-x-3 space-y-0 p-3 sm:p-4 rounded-xl border bg-muted/10">
                           <FormControl>
                             <Checkbox
                               checked={field.value?.includes(nature)}
@@ -433,7 +429,7 @@ export default function SubmitIdeaPage() {
                               }}
                             />
                           </FormControl>
-                          <FormLabel className="font-medium text-sm">{nature}</FormLabel>
+                          <FormLabel className="font-bold text-xs uppercase tracking-tight cursor-pointer">{nature}</FormLabel>
                         </FormItem>
                       )
                     }}
@@ -446,31 +442,31 @@ export default function SubmitIdeaPage() {
               control={form.control}
               name="collaboration"
               render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Open to Systemic Collaboration?</FormLabel>
+                <FormItem className="space-y-4">
+                  <FormLabel className="text-xs uppercase font-black tracking-widest text-muted-foreground">Open to Systemic Collaboration?</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
                       defaultValue={field.value}
-                      className="flex flex-col space-y-2"
+                      className="flex flex-col space-y-2 sm:space-y-3"
                     >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-x-3 space-y-0 p-3 sm:p-4 rounded-xl border bg-muted/10 cursor-pointer">
                         <FormControl>
                           <RadioGroupItem value="Yes" />
                         </FormControl>
-                        <FormLabel className="font-normal">Yes, I am available to discuss further.</FormLabel>
+                        <FormLabel className="font-medium text-xs sm:text-sm cursor-pointer">Yes, I am available to discuss further.</FormLabel>
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-x-3 space-y-0 p-3 sm:p-4 rounded-xl border bg-muted/10 cursor-pointer">
                         <FormControl>
                           <RadioGroupItem value="Yes with credit" />
                         </FormControl>
-                        <FormLabel className="font-normal">Yes, but I require attribution for the design.</FormLabel>
+                        <FormLabel className="font-medium text-xs sm:text-sm cursor-pointer">Yes, but I require attribution for the design.</FormLabel>
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-x-3 space-y-0 p-3 sm:p-4 rounded-xl border bg-muted/10 cursor-pointer">
                         <FormControl>
                           <RadioGroupItem value="No" />
                         </FormControl>
-                        <FormLabel className="font-normal">No, this is a one-time contribution.</FormLabel>
+                        <FormLabel className="font-medium text-xs sm:text-sm cursor-pointer">No, this is a one-time contribution.</FormLabel>
                       </FormItem>
                     </RadioGroup>
                   </FormControl>
@@ -484,10 +480,10 @@ export default function SubmitIdeaPage() {
             <Button 
               type="submit" 
               size="lg" 
-              className="w-full md:w-auto px-12 h-14 font-black uppercase tracking-widest shadow-xl transition-all hover:-translate-y-1" 
+              className="w-full h-14 sm:h-16 font-black uppercase tracking-widest shadow-xl transition-all hover:-translate-y-1 text-base sm:text-lg rounded-none" 
               disabled={isSubmitting}
             >
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin mr-3" /> : <Send className="h-5 w-5 mr-3" />}
               Publish Proposal
             </Button>
           </div>
