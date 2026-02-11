@@ -1,4 +1,3 @@
-// src/ai/flows/suggest-improvements.ts
 'use server';
 /**
  * @fileOverview A flow to suggest improvements to user-submitted ideas based on clarity, integrity, and tone.
@@ -35,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'suggestImprovementsPrompt',
   input: {schema: SuggestImprovementsInputSchema},
   output: {schema: SuggestImprovementsOutputSchema},
-  prompt: `You are an AI assistant designed to provide suggestions for improving the clarity, integrity, and tone of user-submitted ideas for the Bharat Insight Platform. The platform encourages structured thinking, respectful debate, and collective problem-solving.
+  prompt: `You are an AI assistant designed to provide suggestions for improving the clarity, integrity, and tone of user-submitted ideas for the India Accountability Lab. The platform encourages structured thinking, respectful debate, and collective problem-solving.
 
 Analyze the following text and provide specific, actionable suggestions for improvement. Focus on how to make the text more clear, ensure it reflects integrity, and maintains a positive and constructive tone. Aim to encourage accountability over outrage, promote clarity over ideology, and foster innovation through responsibility.
 

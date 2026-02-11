@@ -22,7 +22,7 @@ export default function Navigation() {
             <Lightbulb className="h-5 w-5" />
           </div>
           <span className="text-xl font-semibold tracking-tight text-foreground">
-            Bharat Insight <span className="hidden sm:inline">Platform</span>
+            India Accountability <span className="hidden sm:inline">Lab</span>
           </span>
         </Link>
 

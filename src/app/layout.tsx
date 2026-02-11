@@ -4,7 +4,7 @@ import Navigation from '@/components/Navigation';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Bharat Insight Platform | Accountability & Innovation',
+  title: 'India Accountability Lab | Systems & Solutions',
   description: 'A platform for structured problem solving and accountability to improve quality of life in India.',
 };
 

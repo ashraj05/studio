@@ -40,7 +40,7 @@ export async function submitIdea(formData: Omit<IdeaSubmission, 'id' | 'status' 
   mockIdeas.push(newIdea);
   
   // Simulated email trigger
-  console.log(`[EMAIL NOTIFICATION] To: admin@bharatinsight.com. New submission received: ${newIdea.category}`);
+  console.log(`[EMAIL NOTIFICATION] To: admin@accountabilitylab.in. New submission received: ${newIdea.category}`);
   
   revalidatePath('/explore');
   revalidatePath('/admin');
@@ -53,7 +53,7 @@ export async function getIdeas(filters?: { category?: Category; onlyFeatured?: b
     ideas = ideas.filter(i => i.category === filters.category);
   }
   if (filters?.onlyFeatured) {
-    ideas = ideas.filter(i => i.isFeatured);
+    ideas = ideas.filter(i => i.onlyFeatured);
   }
   return ideas.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }

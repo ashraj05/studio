@@ -426,7 +426,7 @@ export default function SubmitIdeaPage() {
           <div className="pt-6 border-t">
             <Button type="submit" size="lg" className="w-full md:w-auto" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
-              Submit Idea to Bharat Insight Platform
+              Submit Idea to India Accountability Lab
             </Button>
           </div>
         </form>
