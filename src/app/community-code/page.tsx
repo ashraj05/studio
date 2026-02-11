@@ -1,15 +1,16 @@
-
 'use client';
 
-import { ShieldCheck, Target, Brain, Scale, Lightbulb, Zap, MessageSquare, Clock } from 'lucide-react';
+import { ShieldCheck, Target, Brain, Scale, Lightbulb, Zap, MessageSquare, Clock, ArrowUpCircle, HeartHandshake, Compass } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 export default function CommunityCodePage() {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 space-y-16">
+    <div className="max-w-4xl mx-auto py-12 px-4 space-y-20">
+      {/* Header */}
       <div className="space-y-4 text-center">
         <Badge variant="outline" className="px-6 py-1.5 border-primary/30 text-primary font-bold uppercase tracking-widest">The Covenant</Badge>
-        <h1 className="text-4xl md:text-5xl font-black tracking-tighter uppercase">Community Code</h1>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tighter uppercase leading-none">Community Code</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
           India Accountability Lab exists to improve the quality of life in our society through clear thinking, 
           accountability, and responsible problem-solving.
@@ -23,6 +24,7 @@ export default function CommunityCodePage() {
         </p>
       </div>
 
+      {/* Main Principles */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         <CodeSection 
           icon={Target}
@@ -66,14 +68,99 @@ export default function CommunityCodePage() {
         />
       </div>
 
-      <div className="pt-16 border-t text-center space-y-6">
-        <h3 className="text-2xl font-black uppercase tracking-tighter">A Final Note</h3>
-        <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          This platform is an experiment in high-trust civic thinking. 
-          If you are here to complain, this may not be the right place. 
-          If you are here to observe, think, and contribute, you are welcome.
-        </p>
-      </div>
+      <Separator className="bg-primary/10" />
+
+      {/* Addendum Section */}
+      <section className="space-y-12 pb-20">
+        <div className="space-y-4">
+          <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 transition-colors uppercase tracking-widest font-black">Philosophical Addendum</Badge>
+          <h2 className="text-3xl md:text-4xl font-black tracking-tighter uppercase leading-none">Human Needs, Power, and Responsibility</h2>
+        </div>
+
+        <div className="prose prose-slate max-w-none text-muted-foreground space-y-10">
+          <div className="space-y-6">
+            <p className="text-lg leading-relaxed italic border-l-4 border-primary/20 pl-6">
+              India Accountability Lab recognizes a fundamental truth of human behavior articulated by Abraham Maslow: 
+              <strong> Human actions are deeply shaped by unmet needs.</strong>
+            </p>
+            
+            <p className="font-medium">Maslow’s hierarchy reminds us that:</p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 list-none p-0 text-sm font-bold uppercase tracking-widest text-foreground/80">
+              <li className="flex items-center gap-3 bg-muted/30 p-4 rounded-xl">Survival needs drive fear</li>
+              <li className="flex items-center gap-3 bg-muted/30 p-4 rounded-xl">Insecurity drives hoarding</li>
+              <li className="flex items-center gap-3 bg-muted/30 p-4 rounded-xl">Unmet belonging drives conflict</li>
+              <li className="flex items-center gap-3 bg-muted/30 p-4 rounded-xl">Unmet esteem drives domination</li>
+            </ul>
+            <p className="text-lg">Many social failures are not moral failures — they are design failures of human need fulfillment.</p>
+          </div>
+
+          <div className="bg-slate-950 text-slate-100 p-8 md:p-12 rounded-[2.5rem] space-y-8 shadow-2xl">
+            <h3 className="text-2xl font-black tracking-tighter uppercase flex items-center gap-3">
+              <ArrowUpCircle className="text-primary h-6 w-6" />
+              From Survival to Self-Actualization
+            </h3>
+            <p className="text-slate-400">Once basic needs are met, responsibility must rise. We encourage a shift from:</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+              <div className="p-6 border border-white/10 rounded-2xl bg-white/5">
+                <span className="block text-xs uppercase tracking-widest opacity-50 mb-2 text-primary">Survival →</span>
+                <span className="text-xl font-black uppercase tracking-tight">Contribution</span>
+              </div>
+              <div className="p-6 border border-white/10 rounded-2xl bg-white/5">
+                <span className="block text-xs uppercase tracking-widest opacity-50 mb-2 text-primary">Consumption →</span>
+                <span className="text-xl font-black uppercase tracking-tight">Creation</span>
+              </div>
+              <div className="p-6 border border-white/10 rounded-2xl bg-white/5">
+                <span className="block text-xs uppercase tracking-widest opacity-50 mb-2 text-primary">Domination →</span>
+                <span className="text-xl font-black uppercase tracking-tight">Responsibility</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <h3 className="text-2xl font-black tracking-tighter uppercase text-foreground">Power as Obligation</h3>
+            <p className="text-lg leading-relaxed">
+              When individuals or institutions gain wealth, power, influence, or status, they carry a 
+              <strong> higher obligation</strong> — not a license to exploit. True progress occurs when those who have 
+              climbed the ladder do not pull it up behind them, do not manipulate those below, and do not 
+              turn abundance into entitlement.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            <h3 className="text-2xl font-black tracking-tighter uppercase text-foreground">The Consciousness Gap</h3>
+            <p className="text-lg leading-relaxed">
+              A society where quality of life improves without a rise in consciousness inevitably collapses into greed, 
+              lust, extraction, and zero-trust games. Raising living standards without raising awareness only accelerates decay.
+            </p>
+            <div className="p-8 bg-primary/10 border-2 border-primary/20 rounded-3xl space-y-4">
+              <div className="flex items-center gap-3 text-primary">
+                <Compass className="h-6 w-6" />
+                <span className="font-black uppercase tracking-tighter text-lg">Self-Actualization as Civic Responsibility</span>
+              </div>
+              <p className="text-sm font-medium leading-relaxed">
+                Self-actualization means alignment between inner values and outer action, clarity over compulsion, 
+                contribution over accumulation, and trust over zero-sum thinking.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-10 border-t space-y-6">
+             <div className="flex items-center gap-3">
+               <ShieldCheck className="text-primary h-6 w-6" />
+               <h3 className="text-xl font-black tracking-tighter uppercase text-foreground">Integration with AntarOS</h3>
+             </div>
+             <p className="text-lg italic">
+               This principle is deeply aligned with the ethos of <strong>AntarOS</strong> — to live with inner alignment, 
+               observe one’s impulses, and consciously raise human awareness as circumstances change.
+             </p>
+             <div className="bg-muted p-6 rounded-2xl text-center font-black uppercase tracking-[0.2em] text-primary/80">
+               Accountability without awareness becomes oppression.<br/>
+               Awareness without accountability becomes abstraction.<br/>
+               We insist on both.
+             </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

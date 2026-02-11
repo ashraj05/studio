@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -23,7 +22,11 @@ import {
   Heart,
   GraduationCap,
   Building2,
-  Briefcase
+  Briefcase,
+  ArrowUpCircle,
+  Eye,
+  Activity,
+  UserCheck
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -102,7 +105,7 @@ export default function Home() {
       {/* Necessity Widgets Section */}
       <section className="container px-4 space-y-16">
         <div className="text-center space-y-4">
-          <Badge variant="secondary" className="px-6 py-1 font-black uppercase tracking-widest text-[10px]">Collective Consciousness</Badge>
+          <Badge variant="secondary" className="px-6 py-1 font-black uppercase tracking-widest text-[10px]">Systemic Necessities</Badge>
           <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-none">The Necessities of <span className="text-primary">Human Life</span></h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">We engineer systems to protect the absolute basics of survival and growth.</p>
         </div>
@@ -115,6 +118,73 @@ export default function Home() {
           <NecessityWidget icon={GraduationCap} label="Education" status="Reform" />
           <NecessityWidget icon={Briefcase} label="Economy" status="Incentives" />
           <NecessityWidget icon={Building2} label="Urban" status="Transit" />
+        </div>
+      </section>
+
+      {/* Hierarchy of Responsibility Section - Maslow Integration */}
+      <section className="bg-slate-50 py-24">
+        <div className="container px-4 space-y-20">
+          <div className="max-w-3xl space-y-6">
+            <Badge className="bg-primary/10 text-primary border-primary/20 font-black uppercase tracking-widest px-4 py-1">The Hierarchy of Progress</Badge>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.9]">Responsibility <br/> must rise with <br/> <span className="text-primary italic">Quality of Life</span></h2>
+            <p className="text-xl text-muted-foreground leading-relaxed font-medium">
+              Human actions are shaped by unmet needs. When basic needs are met, the obligation to contribute increases. 
+              Raising living standards without raising awareness accelerates decay.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-4">
+              <HierarchyLevel 
+                level="01" 
+                title="Self-Actualization" 
+                desc="Alignment between values and action. Trust, clarity, and contribution become the default." 
+                icon={UserCheck} 
+                isHighlighted 
+              />
+              <HierarchyLevel 
+                level="02" 
+                title="Systemic Esteeem" 
+                desc="Gaining status through collective problem-solving rather than domination." 
+                icon={BarChart3} 
+              />
+              <HierarchyLevel 
+                level="03" 
+                title="Social Belonging" 
+                desc="High-trust networks replacing identity-based conflict and zero-sum games." 
+                icon={Activity} 
+              />
+              <HierarchyLevel 
+                level="04" 
+                title="Infrastructure Security" 
+                desc="Ensuring basic needs (Air, Water, Safety) are automated and fair to reduce fear." 
+                icon={ShieldCheck} 
+              />
+            </div>
+            
+            <div className="p-12 bg-slate-950 text-slate-100 rounded-[3rem] space-y-10 shadow-2xl relative overflow-hidden group">
+               <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
+                 <ArrowUpCircle className="h-40 w-40" />
+               </div>
+               <div className="space-y-6 relative z-10">
+                 <h3 className="text-3xl font-black uppercase tracking-tighter leading-none">Breaking the <br/> <span className="text-primary">Zero-Trust Game</span></h3>
+                 <p className="text-slate-400 text-lg leading-relaxed font-medium">
+                   Power without restraint is exploitation. Wealth without accountability is extraction. 
+                   We build systems for those who have climbed the ladder and carry the duty to keep it open for others.
+                 </p>
+               </div>
+               <div className="flex flex-col gap-6 relative z-10">
+                 <div className="flex items-center gap-4 text-xs font-black uppercase tracking-widest text-primary">
+                    <Zap className="h-4 w-4" />
+                    Survival thinking → Contribution
+                 </div>
+                 <div className="flex items-center gap-4 text-xs font-black uppercase tracking-widest text-primary">
+                    <ShieldCheck className="h-4 w-4" />
+                    Domination → Responsibility
+                 </div>
+               </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -245,6 +315,21 @@ function NecessityWidget({ icon: Icon, label, status }: { icon: any, label: stri
       <div className="space-y-1">
         <p className="font-black text-xs uppercase tracking-tighter">{label}</p>
         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{status}</p>
+      </div>
+    </div>
+  );
+}
+
+function HierarchyLevel({ level, title, desc, icon: Icon, isHighlighted }: { level: string, title: string, desc: string, icon: any, isHighlighted?: boolean }) {
+  return (
+    <div className={`p-8 rounded-3xl border-2 transition-all flex gap-6 ${isHighlighted ? 'border-primary bg-primary/5 shadow-lg' : 'border-transparent hover:bg-slate-100'}`}>
+      <span className="text-xs font-black text-primary/40 uppercase tracking-widest mt-1">{level}</span>
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <Icon className={`h-5 w-5 ${isHighlighted ? 'text-primary' : 'text-slate-400'}`} />
+          <h4 className="font-black uppercase tracking-tighter text-lg">{title}</h4>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed font-medium">{desc}</p>
       </div>
     </div>
   );
