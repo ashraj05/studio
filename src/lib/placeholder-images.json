@@ -1,10 +1,10 @@
 {
   "placeholderImages": [
     {
-      "id": "hero-bg",
-      "description": "Abstract architecture or blueprint representing systems engineering",
-      "imageUrl": "https://images.unsplash.com/photo-1542621334-a254cf47733d?q=80&w=1080",
-      "imageHint": "architecture blueprint"
+      "id": "hero-futuristic",
+      "description": "Futuristic blue architectural grid or digital infrastructure",
+      "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1080",
+      "imageHint": "futuristic technology"
     },
     {
       "id": "civic-reform",

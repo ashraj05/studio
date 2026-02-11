@@ -4,19 +4,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Lightbulb, Search, Send, Info } from 'lucide-react';
+import { Lightbulb, Search, Send, ShieldCheck } from 'lucide-react';
 
 const navItems = [
   { name: 'Knowledge Base', href: '/explore', icon: Search },
   { name: 'Submit Blueprint', href: '/submit', icon: Send },
-  { name: 'The Lab', href: '/about', icon: Info },
+  { name: 'The Code', href: '/community-code', icon: ShieldCheck },
 ];
 
 export default function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-80 group">
           <div className="flex h-10 w-10 items-center justify-center rounded-[0.8rem] bg-primary text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
