@@ -3,8 +3,20 @@
     {
       "id": "hero-bg",
       "description": "Abstract architecture or blueprint representing systems engineering",
-      "imageUrl": "https://images.unsplash.com/photo-1542621334-a254cf47733d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3R1cmUlMjBibHVlcHJpbnR8ZW58MHx8fHwxNzcwNzU3NjY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1542621334-a254cf47733d?q=80&w=1080",
       "imageHint": "architecture blueprint"
+    },
+    {
+      "id": "civic-reform",
+      "description": "Modern government building or professional civic space in India",
+      "imageUrl": "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?q=80&w=1080",
+      "imageHint": "modern government"
+    },
+    {
+      "id": "trust-infrastructure",
+      "description": "Secure digital network representing trust and accountability",
+      "imageUrl": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1080",
+      "imageHint": "digital security"
     }
   ]
 }
