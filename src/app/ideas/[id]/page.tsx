@@ -1,9 +1,8 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getIdeaById, incrementClearCount } from '@/app/actions/ideas';
-import { type IdeaSubmission } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -16,7 +15,8 @@ import {
   ShieldCheck, 
   MessageSquareOff,
   Twitter,
-  Linkedin
+  Linkedin,
+  User as UserIcon
 } from 'lucide-react';
 import { 
   DropdownMenu, 
@@ -25,40 +25,48 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, updateDoc, increment } from 'firebase/firestore';
 
 export default function IdeaDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const { toast } = useToast();
-  const [idea, setIdea] = useState<IdeaSubmission | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const firestore = useFirestore();
+
+  const docRef = useMemoFirebase(() => {
+    if (!firestore || typeof id !== 'string') return null;
+    return doc(firestore, 'ideas', id);
+  }, [firestore, id]);
+
+  const { data: idea, isLoading } = useDoc(docRef);
   const [isMarkingClear, setIsMarkingClear] = useState(false);
 
-  useEffect(() => {
-    async function fetchIdea() {
-      if (typeof id === 'string') {
-        const data = await getIdeaById(id);
-        if (data) setIdea(data);
-        setIsLoading(false);
-      }
-    }
-    fetchIdea();
-  }, [id]);
-
   async function handleMarkClear() {
-    if (!idea) return;
+    if (!idea || !docRef) return;
     setIsMarkingClear(true);
-    await incrementClearCount(idea.id);
-    setIdea({ ...idea, clearCount: idea.clearCount + 1 });
-    setIsMarkingClear(false);
-    toast({
-      title: "Marked as Clear",
-      description: "Thank you for validating this proposal's clarity.",
-    });
+    
+    try {
+      await updateDoc(docRef, {
+        clearCount: increment(1)
+      });
+      toast({
+        title: "Validation Success",
+        description: "You have verified the structural clarity of this proposal.",
+      });
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: "Could not update validation count.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsMarkingClear(false);
+    }
   }
 
   function handleShare(platform: string) {
-    const url = window.location.href;
+    const url = typeof window !== 'undefined' ? window.location.href : '';
     const text = `Check out this accountability proposal for ${idea?.category}: ${idea?.desiredOutcome}`;
     
     if (platform === 'twitter') {
@@ -71,74 +79,95 @@ export default function IdeaDetailPage() {
   }
 
   if (isLoading) {
-    return <div className="max-w-4xl mx-auto py-20 text-center text-muted-foreground">Loading idea details...</div>;
+    return (
+      <div className="max-w-4xl mx-auto py-32 text-center space-y-4">
+        <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-muted-foreground font-bold uppercase tracking-widest">Retrieving Systems Data...</p>
+      </div>
+    );
   }
 
   if (!idea) {
-    return <div className="max-w-4xl mx-auto py-20 text-center text-muted-foreground">Idea not found.</div>;
+    return (
+      <div className="max-w-4xl mx-auto py-32 text-center space-y-6">
+        <h2 className="text-3xl font-black uppercase tracking-tighter">Blueprint Not Found</h2>
+        <p className="text-muted-foreground">The requested document does not exist in our repository.</p>
+        <Button onClick={() => router.push('/explore')} variant="outline" className="font-bold border-2">
+          Return to Explorer
+        </Button>
+      </div>
+    );
   }
 
+  const dateStr = idea.createdAt?.seconds 
+    ? new Date(idea.createdAt.seconds * 1000).toLocaleDateString()
+    : 'Recently';
+
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4">
-      <Button variant="ghost" onClick={() => router.back()} className="mb-6 group">
+    <div className="max-w-5xl mx-auto py-12 px-4 space-y-16">
+      <Button variant="ghost" onClick={() => router.back()} className="group font-bold uppercase tracking-widest text-xs">
         <ChevronLeft className="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-        Back to Explorer
+        Back to Knowledge Base
       </Button>
 
-      <div className="space-y-10">
+      <div className="space-y-12">
         {/* Header */}
-        <header className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="text-xs bg-primary/5 text-primary border-primary/20">
+        <header className="space-y-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest px-4 py-1.5 bg-primary/5 text-primary border-primary/20">
               {idea.category}
             </Badge>
-            {idea.natures.map(n => (
-              <Badge key={n} variant="secondary" className="text-xs font-normal">
+            {(idea.natureOfIdea || []).map((n: string) => (
+              <Badge key={n} variant="secondary" className="text-[10px] font-bold uppercase tracking-widest">
                 {n}
               </Badge>
             ))}
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-balance leading-tight">
+          
+          <h1 className="text-4xl md:text-6xl font-black tracking-tighter text-balance leading-[0.9] uppercase">
             {idea.desiredOutcome}
           </h1>
-          <div className="flex items-center justify-between py-4 border-y border-dashed">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center font-semibold text-muted-foreground">
-                {idea.name ? idea.name[0] : 'A'}
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 py-8 border-y border-dashed">
+            <div className="flex items-center gap-4">
+              <div className="h-14 w-14 rounded-[1.2rem] bg-muted flex items-center justify-center border shadow-inner">
+                <UserIcon className="h-6 w-6 text-muted-foreground" />
               </div>
-              <div>
-                <p className="text-sm font-medium">{idea.name || 'Anonymous Contributor'}</p>
-                <p className="text-xs text-muted-foreground">{idea.backgroundField} • {new Date(idea.createdAt).toLocaleDateString()}</p>
+              <div className="space-y-1">
+                <p className="text-lg font-black uppercase tracking-tighter">{idea.contributorName || 'Anonymous Citizen'}</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">
+                  {idea.backgroundField} • {dateStr}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            
+            <div className="flex items-center gap-3">
               <Button 
                 variant="outline" 
-                size="sm" 
                 onClick={handleMarkClear} 
                 disabled={isMarkingClear}
-                className="gap-2 rounded-full border-secondary/30 hover:bg-secondary/5 text-secondary-foreground"
+                className="gap-3 rounded-2xl border-2 px-6 h-12 font-black uppercase tracking-widest text-xs hover:bg-primary hover:text-primary-foreground transition-all"
               >
                 <ThumbsUp className="h-4 w-4" />
-                This is Clear ({idea.clearCount})
+                Validate Clarity ({idea.clearCount || 0})
               </Button>
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-2 rounded-full">
+                  <Button variant="outline" className="gap-3 rounded-2xl border-2 px-6 h-12 font-black uppercase tracking-widest text-xs">
                     <Share2 className="h-4 w-4" />
-                    Share
+                    Distribute
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleShare('twitter')}>
-                    <Twitter className="h-4 w-4 mr-2" /> Twitter
+                <DropdownMenuContent align="end" className="rounded-xl border-2 shadow-xl">
+                  <DropdownMenuItem onClick={() => handleShare('twitter')} className="font-bold uppercase tracking-widest text-[10px] py-3">
+                    <Twitter className="h-4 w-4 mr-2" /> X / Twitter
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleShare('linkedin')}>
+                  <DropdownMenuItem onClick={() => handleShare('linkedin')} className="font-bold uppercase tracking-widest text-[10px] py-3">
                     <Linkedin className="h-4 w-4 mr-2" /> LinkedIn
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleShare('whatsapp')}>
-                    Share on WhatsApp
+                  <DropdownMenuItem onClick={() => handleShare('whatsapp')} className="font-bold uppercase tracking-widest text-[10px] py-3">
+                    WhatsApp
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -147,67 +176,62 @@ export default function IdeaDetailPage() {
         </header>
 
         {/* Content Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div className="md:col-span-2 space-y-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+          <div className="md:col-span-2 space-y-16">
             <DetailSection 
-              title="The Radical Problem Statement" 
-              subtitle="Why this status quo is unacceptable"
+              title="Radical Problem Definition" 
+              subtitle="The root cause identified for systemic failure"
               icon={Target}
             >
-              <div className="space-y-4">
-                <p className="text-muted-foreground italic leading-relaxed">
-                  Target Group: <span className="text-foreground not-italic font-medium">{idea.targetGroup}</span>
-                </p>
-                <div className="p-6 bg-destructive/5 border border-destructive/10 rounded-2xl text-foreground leading-relaxed">
+              <div className="space-y-6">
+                <div className="bg-muted/30 p-4 rounded-xl inline-block">
+                   <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Impacted Population</p>
+                   <p className="text-sm font-bold">{idea.targetGroup}</p>
+                </div>
+                <div className="p-8 bg-destructive/5 border-l-8 border-destructive rounded-r-3xl text-xl font-medium leading-relaxed">
                   {idea.whyUnacceptable}
                 </div>
               </div>
             </DetailSection>
 
             <DetailSection 
-              title="The Vision" 
-              subtitle="The ideal world we aim to create"
+              title="The Ideal System" 
+              subtitle="Desired outcome of the structural intervention"
               icon={Eye}
             >
-              <div className="p-6 bg-primary/5 border border-primary/10 rounded-2xl text-foreground leading-relaxed font-medium">
-                {idea.vision}
+              <div className="p-8 bg-primary/5 border-l-8 border-primary rounded-r-3xl text-xl leading-relaxed font-black uppercase tracking-tighter italic">
+                &quot;{idea.visionIdealWorld || idea.vision}&quot;
               </div>
             </DetailSection>
 
             <DetailSection 
-              title="Proposed Approach & Systems Reform" 
-              subtitle="The roadmap to transformation"
+              title="Architecture of Reform" 
+              subtitle="Step-by-step roadmap for implementation"
               icon={ShieldCheck}
             >
-              <div className="prose prose-slate max-w-none text-foreground leading-relaxed whitespace-pre-wrap">
+              <div className="prose prose-slate max-w-none text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {idea.proposedApproach}
               </div>
             </DetailSection>
 
-            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/20 p-4 rounded-xl">
-              <MessageSquareOff className="h-4 w-4" />
-              Comments are currently disabled to focus on structural improvements over reactive debate.
+            <div className="flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground bg-muted/20 p-6 rounded-[2rem] border border-dashed">
+              <MessageSquareOff className="h-5 w-5" />
+              Reactive debate is disabled to focus on structural engineering.
             </div>
           </div>
 
           {/* Sidebar Info */}
-          <aside className="space-y-6">
-            <div className="p-6 border rounded-2xl bg-muted/10 space-y-4">
-              <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground">Metadata</h4>
-              <div className="space-y-4 text-sm">
+          <aside className="space-y-8">
+            <div className="p-8 border-2 rounded-[2.5rem] bg-card space-y-8 shadow-sm">
+              <h4 className="font-black text-xs uppercase tracking-[0.2em] text-muted-foreground border-b pb-4">Metadata Analysis</h4>
+              <div className="space-y-8">
+                <MetaItem label="Current Reality" value={idea.currentReality} />
+                <MetaItem label="Collaboration Status" value={idea.openToCollaboration || idea.collaboration} />
                 <div>
-                  <p className="text-muted-foreground mb-1">Current Reality</p>
-                  <p className="font-medium">{idea.currentReality}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground mb-1">Collaboration</p>
-                  <Badge variant="secondary">{idea.collaboration}</Badge>
-                </div>
-                <div>
-                  <p className="text-muted-foreground mb-1">Status</p>
-                  <Badge className="bg-green-100 text-green-700 border-green-200">
-                    <CheckCircle2 className="h-3 w-3 mr-1" />
-                    Verified Submission
+                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3">Verification</p>
+                  <Badge className="bg-green-100 text-green-700 border-green-200 px-4 py-1.5 rounded-full font-bold text-[10px] uppercase tracking-widest">
+                    <CheckCircle2 className="h-3 w-3 mr-2" />
+                    Verified Blueprint
                   </Badge>
                 </div>
               </div>
@@ -221,17 +245,26 @@ export default function IdeaDetailPage() {
 
 function DetailSection({ title, subtitle, icon: Icon, children }: { title: string, subtitle: string, icon: any, children: React.ReactNode }) {
   return (
-    <section className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-muted/50 flex items-center justify-center text-muted-foreground">
-          <Icon className="h-5 w-5" />
+    <section className="space-y-6">
+      <div className="flex items-center gap-4">
+        <div className="h-12 w-12 rounded-[1.2rem] bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <h3 className="text-xl font-bold">{title}</h3>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <h3 className="text-2xl font-black uppercase tracking-tighter">{title}</h3>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{subtitle}</p>
         </div>
       </div>
       {children}
     </section>
+  );
+}
+
+function MetaItem({ label, value }: { label: string, value: string }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-sm font-bold leading-relaxed">{value}</p>
+    </div>
   );
 }
