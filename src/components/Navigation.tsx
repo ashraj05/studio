@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Lightbulb, Search, LayoutDashboard, Send } from 'lucide-react';
+import { Lightbulb, Search, Send, Info } from 'lucide-react';
 
 const navItems = [
   { name: 'Explore Ideas', href: '/explore', icon: Search },
   { name: 'Submit Idea', href: '/submit', icon: Send },
-  { name: 'Admin', href: '/admin', icon: LayoutDashboard },
+  { name: 'About', href: '/about', icon: Info },
 ];
 
 export default function Navigation() {

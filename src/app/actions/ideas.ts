@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache';
 let mockIdeas: IdeaSubmission[] = [
   {
     id: '1',
+    name: 'Initial Contributor',
     email: 'citizen@example.com',
     backgroundField: 'Professional',
     category: 'Urban Infrastructure & Cities',
@@ -31,7 +32,7 @@ export async function submitIdea(formData: Omit<IdeaSubmission, 'id' | 'status' 
   const newIdea: IdeaSubmission = {
     ...formData,
     id: Math.random().toString(36).substring(7),
-    status: 'pending',
+    status: 'approved', // Automatically approve for visibility in lab context
     isFeatured: false,
     clearCount: 0,
     createdAt: new Date().toISOString(),
@@ -40,20 +41,21 @@ export async function submitIdea(formData: Omit<IdeaSubmission, 'id' | 'status' 
   mockIdeas.push(newIdea);
   
   // Simulated email trigger
-  console.log(`[EMAIL NOTIFICATION] To: admin@accountabilitylab.in. New submission received: ${newIdea.category}`);
+  const adminEmail = 'rajash0509@gmail.com';
+  console.log(`[EMAIL NOTIFICATION] To: ${adminEmail}. New submission received from ${newIdea.email} for category: ${newIdea.category}`);
+  console.log(`[EMAIL NOTIFICATION] To: ${newIdea.email}. Thank you for your submission to India Accountability Lab.`);
   
   revalidatePath('/explore');
-  revalidatePath('/admin');
   return { success: true, id: newIdea.id };
 }
 
 export async function getIdeas(filters?: { category?: Category; onlyFeatured?: boolean }) {
   let ideas = [...mockIdeas];
-  if (filters?.category) {
+  if (filters?.category && filters.category !== 'all' as any) {
     ideas = ideas.filter(i => i.category === filters.category);
   }
   if (filters?.onlyFeatured) {
-    ideas = ideas.filter(i => i.onlyFeatured);
+    ideas = ideas.filter(i => i.isFeatured);
   }
   return ideas.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
@@ -68,7 +70,6 @@ export async function toggleFeatured(id: string) {
     mockIdeas[index].isFeatured = !mockIdeas[index].isFeatured;
   }
   revalidatePath('/explore');
-  revalidatePath('/admin');
 }
 
 export async function incrementClearCount(id: string) {
