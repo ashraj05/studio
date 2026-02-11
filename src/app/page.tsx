@@ -16,7 +16,14 @@ import {
   ClipboardCheck,
   BarChart3,
   Gavel,
-  Scale
+  Scale,
+  Droplets,
+  Wind,
+  Apple,
+  Heart,
+  GraduationCap,
+  Building2,
+  Briefcase
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -38,7 +45,7 @@ export default function Home() {
   const verifiedSolutions = ideas?.filter(i => i.status === 'approved').length || 0;
 
   return (
-    <div className="flex flex-col gap-24 pb-0 bg-grid-slate-200">
+    <div className="flex flex-col gap-24 pb-24 bg-grid-slate-200">
       {/* Hero Section - Futuristic & Serious */}
       <section className="relative pt-24 md:pt-40 pb-32 overflow-hidden bg-slate-950">
         <div className="absolute inset-0 -z-10 opacity-40">
@@ -80,7 +87,6 @@ export default function Home() {
           </div>
         </div>
         
-        {/* Architectural Texture Layer */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
       </section>
 
@@ -90,6 +96,25 @@ export default function Home() {
           <StatItem label="Active Blueprints" value={isLoading ? '...' : totalSubmissions.toString()} />
           <StatItem label="System Domains" value={isLoading ? '...' : categoriesCount.toString()} />
           <StatItem label="Verified Reforms" value={isLoading ? '...' : verifiedSolutions.toString()} />
+        </div>
+      </section>
+
+      {/* Necessity Widgets Section */}
+      <section className="container px-4 space-y-16">
+        <div className="text-center space-y-4">
+          <Badge variant="secondary" className="px-6 py-1 font-black uppercase tracking-widest text-[10px]">Collective Consciousness</Badge>
+          <h2 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-none">The Necessities of <span className="text-primary">Human Life</span></h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">We engineer systems to protect the absolute basics of survival and growth.</p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+          <NecessityWidget icon={Droplets} label="Water" status="Systemic Risk" />
+          <NecessityWidget icon={Wind} label="Air" status="Monitoring" />
+          <NecessityWidget icon={Apple} label="Food" status="Supply Chain" />
+          <NecessityWidget icon={Heart} label="Health" status="Access" />
+          <NecessityWidget icon={GraduationCap} label="Education" status="Reform" />
+          <NecessityWidget icon={Briefcase} label="Economy" status="Incentives" />
+          <NecessityWidget icon={Building2} label="Urban" status="Transit" />
         </div>
       </section>
 
@@ -107,11 +132,11 @@ export default function Home() {
             </p>
             <div className="relative h-80 w-full rounded-[2.5rem] overflow-hidden shadow-2xl group border-8 border-muted">
               <Image 
-                src={PlaceHolderImages.find(img => img.id === 'civic-reform')?.imageUrl || ''}
-                alt="Civic Reform"
+                src={PlaceHolderImages.find(img => img.id === 'collective-consciousness')?.imageUrl || ''}
+                alt="Collective Consciousness"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
-                data-ai-hint="modern government"
+                data-ai-hint="abstract connection"
               />
               <div className="absolute inset-0 bg-primary/10 group-hover:bg-transparent transition-colors" />
             </div>
@@ -207,6 +232,20 @@ function StatItem({ label, value }: { label: string, value: string }) {
     <div className="flex flex-col items-center md:items-start p-12 group hover:bg-muted/50 transition-colors">
       <span className="text-7xl font-black tracking-tighter text-primary mb-3 group-hover:scale-105 transition-transform origin-left">{value}</span>
       <span className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">{label}</span>
+    </div>
+  );
+}
+
+function NecessityWidget({ icon: Icon, label, status }: { icon: any, label: string, status: string }) {
+  return (
+    <div className="bg-card border-2 border-primary/10 p-6 rounded-3xl space-y-4 hover:border-primary/40 transition-all group shadow-sm">
+      <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="font-black text-xs uppercase tracking-tighter">{label}</p>
+        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{status}</p>
+      </div>
     </div>
   );
 }
