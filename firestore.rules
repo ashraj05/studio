@@ -1,0 +1,104 @@
+/**
+ * India Accountability Lab - Firestore Security Rules
+ *
+ * CORE PHILOSOPHY:
+ * This ruleset implements a Public-Read/Authenticated-Write model for the 'Explore' functionality
+ * while maintaining strict administrative controls. It prioritizes the "India Accountability Lab" 
+ * requirement that all submissions are visible to everyone (explore section), while ensuring 
+ * that only authenticated users can contribute.
+ *
+ * DATA STRUCTURE:
+ * 1. /ideas/{ideaId}: Root collection for all platform submissions. This is the primary 
+ *    data source for the explore section.
+ * 2. /roles_admin/{uid}: A Role-Based Access Control (RBAC) collection. The presence of 
+ *    a document matching a user's UID grants administrative privileges.
+ *
+ * KEY SECURITY DECISIONS:
+ * - Public Visibility: As requested, the 'list' and 'get' operations on 'ideas' are 
+ *   open to all users to support the global "Explore" feature.
+ * - Authenticated Submissions: To prevent spam and maintain accountability, only 
+ *   authenticated users can create new 'idea' documents.
+ * - Admin Override: Admin users (verified via the /roles_admin collection) have 
+ *   full write access to manage, feature, or moderate submissions.
+ * - Relational Integrity: On creation, the document's internal 'id' must match 
+ *   the Firestore document ID to ensure consistent querying.
+ *
+ * DENORMALIZATION FOR AUTHORIZATION:
+ * - Admin Roles: Roles are stored in a dedicated collection where the document ID 
+ *   is the User UID. This allows for efficient `exists()` checks to verify permissions.
+ * - Identity Fields: While the 'Idea' entity uses 'contributorEmail', for robust 
+ *   ownership logic, it is recommended to denormalize the Firebase 'uid' into 
+ *   an 'authorId' field in future iterations.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the request is made by a signed-in user.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user has an entry in the admin roles collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if a document exists and if the user is an administrator.
+     * Used for destructive or sensitive updates.
+     */
+    function isAdminUpdate() {
+      return resource != null && isAdmin();
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the admin roles collection. Read-only for users to verify their own role.
+     * @path /roles_admin/{uid}
+     * @allow (get) If the user is checking their own admin status.
+     * @deny (write) No client-side writes; admin roles must be managed via backend/console.
+     * @principle Role-Based Access Control (RBAC).
+     */
+    match /roles_admin/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow create, update, delete: if false; 
+    }
+
+    /**
+     * @description Rules for idea submissions. Supports public exploration and authenticated creation.
+     * @path /ideas/{ideaId}
+     * @allow (list/get) Anyone, including unauthenticated users, to support the 'Explore' section.
+     * @allow (create) Any authenticated user.
+     * @deny (update/delete) Non-admin users cannot modify or delete submissions.
+     * @principle Public Read with Authenticated Create and Admin-Only Writes.
+     */
+    match /ideas/{ideaId} {
+      allow get, list: if true;
+      
+      // CRITICAL: Validation for internal ID consistency on creation.
+      allow create: if isSignedIn() && request.resource.data.id == ideaId;
+      
+      // CRITICAL: Only admins can update (e.g., set isFeatured) or delete submissions.
+      // NOTE: The 'Idea' entity is missing a 'creatorUid' field. 
+      // TODO: Add 'creatorUid' to the Idea schema to allow authors to edit their own posts.
+      allow update: if isAdminUpdate();
+      allow delete: if isAdminUpdate();
+    }
+
+    // --- Global Deny ---
+    // Explicitly deny access to any other collection not defined above.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

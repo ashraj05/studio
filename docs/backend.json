@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "Idea": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Idea",
+      "type": "object",
+      "description": "Represents an idea submission on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the idea."
+        },
+        "contributorName": {
+          "type": "string",
+          "description": "Name of the contributor (optional)."
+        },
+        "contributorEmail": {
+          "type": "string",
+          "description": "Email of the contributor (required).",
+          "format": "email"
+        },
+        "backgroundField": {
+          "type": "string",
+          "description": "Background or field of the contributor."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the idea."
+        },
+        "targetGroup": {
+          "type": "string",
+          "description": "Target group for the problem statement."
+        },
+        "desiredOutcome": {
+          "type": "string",
+          "description": "Desired outcome of the idea."
+        },
+        "currentReality": {
+          "type": "string",
+          "description": "Current reality or existing solution."
+        },
+        "whyUnacceptable": {
+          "type": "string",
+          "description": "Reasons why the current reality is unacceptable."
+        },
+        "visionIdealWorld": {
+          "type": "string",
+          "description": "Vision of the ideal world."
+        },
+        "proposedApproach": {
+          "type": "string",
+          "description": "Proposed approach or solution."
+        },
+        "natureOfIdea": {
+          "type": "array",
+          "description": "Nature of the idea (Policy, Product, System Reform, Cultural Shift, Education, Mixed)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "openToCollaboration": {
+          "type": "string",
+          "description": "Indicates if the contributor is open to collaboration (Yes / Yes with credit / No)."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Indicates if the idea is featured by the admin."
+        },
+        "clarityScore": {
+          "type": "number",
+          "description": "The AI-generated clarity score of the idea submission."
+        }
+      },
+      "required": [
+        "id",
+        "contributorEmail",
+        "category",
+        "targetGroup",
+        "desiredOutcome",
+        "currentReality",
+        "whyUnacceptable",
+        "visionIdealWorld",
+        "proposedApproach",
+        "natureOfIdea",
+        "openToCollaboration",
+        "isFeatured",
+        "clarityScore"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/ideas/{ideaId}",
+        "definition": {
+          "entityName": "Idea",
+          "schema": {
+            "$ref": "#/backend/entities/Idea"
+          },
+          "description": "Stores all submitted ideas for the platform, visible in the explore section.",
+          "params": [
+            {
+              "name": "ideaId",
+              "description": "Unique identifier for each idea."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "role_admin",
+          "schema": {
+            "$ref": "#/backend/entities/user"
+          },
+          "description": "Collection to store UIDs of admin users. Existence of a document indicates admin role.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The Firebase UID of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the \"India Accountability Lab\" platform, focusing on idea submission and exploration. The core principle is Authorization Independence, achieved through denormalization where needed.  The structure facilitates secure 'list' operations (QAPs) via segregation and path-based ownership. All documents within a collection share the same security requirements.\n\nThe structure includes the following collections:\n\n1.  `/ideas`: Stores all submitted ideas. This collection facilitates the \"Explore Ideas\" feature, making all submissions visible. Security rules will ensure that only authenticated users can create ideas, and all users can read them.\n2. `/roles_admin/{uid}`: A dedicated collection to manage admin roles based on document existence. This avoids custom claims, simplifying security rules.\n\nDenormalization Strategy:\nThere's no explicit parent-child relationship requiring denormalization in this MVP. However, if future features introduce such relationships (e.g., comments on ideas with restricted access), the membership map strategy will be used to copy relevant authorization data into child documents, ensuring authorization independence.\n\nQAPs Support:\nThe `/ideas` collection supports the \"Explore Ideas\" feature, allowing listing and filtering.  The structure segregates the publicly accessible ideas from any potentially private user data. The DBAC via `/roles_admin/{uid}` enables secure management of admin roles.\n\nFuture Considerations:\nIf comments or other user-generated content are added, they will be structured as subcollections under `/ideas/{ideaId}/comments/{commentId}`. The creator's UID will be denormalized into each comment to ensure authorization independence. The same strategy will be applied if private idea drafts are introduced."
+  }
+}
